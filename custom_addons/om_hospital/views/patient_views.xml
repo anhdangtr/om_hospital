@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_patient_tree" model="ir.ui.view">
+        <field name="name">hospital.patient.tree</field>
+        <field name="model">hospital.patient</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="Patients">
+                <field name="name" />
+                <field name="date_of_birth" optional="show"/>
+                <field name="gender" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_patient_form" model="ir.ui.view">
+        <field name="name">hospital.patient.form</field>
+        <field name="model">hospital.patient</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Patients">
+                <sheet>
+                    <group>
+                        <!--Guardian chỉ hiện khi minor được tích-->
+                        <group>
+                            <field name="name" />
+                            <field name="date_of_birth"/>
+                            <field name="phone"/>
+                            <field name="is_minor"/>
+                            <field name="guardian" invisible="not is_minor" required="is_minor"/>
+                        </group>
+                        <group>
+                            <field name="gender"/>
+                            <field name="weight"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>    
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_patient_kanban" model="ir.ui.view">
+        <field name="name">hospital.patient.kanban</field>
+        <field name="model">hospital.patient</field>
+        <field name="type">kanban</field>
+        <field name="arch" type="xml">
+            <kanban string="Patients">
+                <field name="name"/>
+                <field name="date_of_birth"/>
+                <field name="gender"/>
+                <field name="is_minor"/>
+                <field name="guardian"/>
+                <field name="weight"/>
+                <field name="tag_ids"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_title">
+                                <strong>
+                                    <field name="name"/>
+                                </strong>
+                            </div>
+                            <div>
+                                <span>Date of Birth: </span>
+                                <field name="date_of_birth"/>
+                            </div>
+                            <div>
+                                <span>Gender: </span>
+                                <field name="gender"/>
+                            </div>
+                            <div>
+                                <span>Weight: </span>
+                                <field name="weight"/>
+                            </div>
+                            <div t-if="record.is_minor.raw_value">
+                                <span>Guardian: </span>
+                                <field name="guardian"/>
+                            </div>
+                            <div>
+                                <field name="tag_ids" widget="many2many_tags"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hospital_patient_search" model="ir.ui.view">
+        <field name="name">hospital.patient.search</field>
+        <field name="model">hospital.patient</field>
+        <field name="type">search</field>
+        <field name="arch" type="xml">
+            <search string="Patients">
+                <field name="name" />
+                <field name="date_of_birth"/>
+                <field name="gender" />
+                <field name="guardian" />
+                <filter string="Male" name="male_paitents" domain="[('gender', '=', 'male')]"/> 
+                <!--thêm đường kẻ ngang-->
+                <!--<separator/>-->
+                <filter string="Female" name="female_paitents" domain="[('gender', '=', 'female')]"/>
+                <group expand="1" string="Group By">
+                    <filter name="group_by_gender" string="Gender" context="{'group_by' : 'gender'}"/> 
+                </group>
+                <!--thanh sidebar bên trái-->
+                <searchpanel>
+                    <field name="gender" string="Gender" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+
+    <record id="action_hospital_patient" model="ir.actions.act_window">
+        <field name="name">Patients</field>
+        <field name="res_model">hospital.patient</field>
+        <field name="view_mode">kanban,tree,form</field>
+
+        <field name="view_ids" eval="[Command.clear(),
+                    (0,0,{'view_mode':'kanban', 'view_id': ref('view_hospital_patient_kanban')}),
+                    (0,0,{'view_mode':'tree', 'view_id': ref('view_hospital_patient_tree')}),
+                    (0,0,{'view_mode':'form', 'view_id': ref('view_hospital_patient_form')})]"/>
+
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new patient
+            </p>
+        </field>
+    </record>
+</odoo>
+
+
